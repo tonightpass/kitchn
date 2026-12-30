@@ -44,8 +44,8 @@
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.2.1",
-    "@fontsource/figtree": "^5.0.1",
-    "@fontsource/fira-code": "^5.0.0",
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/fira-code": "^6.0.0",
     "date-fns": "2.30.0",
     "deepmerge-ts": "^7.1.0",
     "next-themes": "^0.4.3",
