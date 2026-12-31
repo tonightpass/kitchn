@@ -1,11 +1,25 @@
 import React from "react";
 import { RiErrorWarningLine, RiExternalLinkLine } from "react-icons/ri";
-import styled from "styled-components";
+import styled, { DefaultTheme } from "styled-components";
 
 import { withDecorator } from "../../hoc/with-decorator";
 import { KitchnComponent, NormalSizes } from "../../types";
 import Icon from "../icon";
 import Text from "../text";
+
+const ERROR_LINE_HEIGHT = 1.25;
+
+const getErrorFontSize = (theme: DefaultTheme, size?: NormalSizes) => {
+  switch (size) {
+    case "small":
+      return theme.size.tiny;
+    case "large":
+      return theme.size.normal;
+    case "normal":
+    default:
+      return theme.size.small;
+  }
+};
 
 type Props = {
   /**
@@ -29,16 +43,19 @@ const ErrorComponent = styled(
   ({ label = true, size, error, children, ...props }: ErrorProps) => {
     return (
       <div role={"alert"} aria-live={"assertive"} {...props}>
-        <ErrorIconContainer>
+        <ErrorIconContainer $size={size}>
           <Icon
             icon={RiErrorWarningLine}
             accent={"danger"}
             size={size === "small" ? 15 : size === "large" ? 20 : 18}
-            align={"bottom"}
           />
         </ErrorIconContainer>
         <ErrorTextContainer>
-          <ErrorText size={size} accent={"danger"}>
+          <ErrorText
+            size={size}
+            accent={"danger"}
+            lineHeight={ERROR_LINE_HEIGHT}
+          >
             {label && (
               <ErrorLabel>
                 {typeof label === "string" ? label : "Error"}
@@ -67,6 +84,7 @@ const ErrorComponent = styled(
   },
 )<ErrorProps>`
   display: flex;
+  align-items: flex-start;
   line-height: 1;
 
   *,
@@ -76,24 +94,20 @@ const ErrorComponent = styled(
   }
 `;
 
-export const ErrorIconContainer = styled.div``;
+export const ErrorIconContainer = styled.div<{ $size?: ErrorProps["size"] }>`
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: ${ERROR_LINE_HEIGHT}em;
+  font-size: ${({ theme, $size }) => getErrorFontSize(theme, $size)};
+`;
 
 export const ErrorTextContainer = styled.div`
   margin-left: 8px;
 `;
 
 export const ErrorText = styled(Text)<{ size: ErrorProps["size"] }>`
-  font-size: ${(props) => {
-    switch (props.size) {
-      case "small":
-        return props.theme.size.tiny;
-      case "large":
-        return props.theme.size.normal;
-      case "normal":
-      default:
-        return props.theme.size.small;
-    }
-  }};
+  font-size: ${(props) => getErrorFontSize(props.theme, props.size)};
   word-break: break-word;
 `;
 
