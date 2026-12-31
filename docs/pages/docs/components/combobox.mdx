@@ -11,18 +11,18 @@ The Combobox component provides an enhanced input field with autocomplete functi
 
 ## Usage
 
-First of all, you need to import the `Combobox` component from the `kitchn` package.
+First of all, you need to import the `Combobox` component from the `kitchn` package. The optional subcomponents are exported from the same package.
 
 ```js
-import { Combobox } from "kitchn"
+import { Combobox, ComboboxEmpty, ComboboxItem, ComboboxSearching } from "kitchn"
 ```
 
 ## Default
 
+Pass an array of options with a `label` and a `value`. The dropdown opens while the input has a value and closes on blur. Selecting an option writes its `value` to the input, not its `label`.
 
 <Playground
   code={`() => {
-    const [options1, setOptions1] = React.useState();
     const options = [
       { 
         label: "London", 
@@ -49,6 +49,40 @@ import { Combobox } from "kitchn"
   }`}
 />
 
+## Controlled value
+
+Use `value` with `onChange` to keep the input in sync with parent state, and `onSelect` to observe option clicks. The input is not strictly controlled: it still updates its internal state on every keystroke, so always update `value` in `onChange`.
+
+**Known limitation:** `onChange` is called once on mount with the internal initial value. A non-empty starting `value` must therefore be paired with the same `initialValue`. Without it, a parent that mirrors `onChange` into `value` will repeatedly reset the value, call `onChange` again, and re-render. Starting with an empty value or passing the matching `initialValue` as shown below avoids this.
+
+<Playground
+  code={`
+() => {
+  const options = [
+    { label: "London", value: "london" },
+    { label: "Sydney", value: "sydney" },
+    { label: "Shanghai", value: "shanghai" },
+  ];
+  const [value, setValue] = React.useState("sydney");
+  const [selected, setSelected] = React.useState("sydney");
+
+  return (
+    <Container gap={"small"}>
+      <Combobox
+        initialValue="sydney"
+        value={value}
+        onChange={setValue}
+        onSelect={setSelected}
+        placeholder="Search a city..."
+        options={options}
+      />
+      <Text size={"compact"}>{"Last selected: "}{selected || "none"}</Text>
+    </Container>
+  );
+}
+`}
+/>
+
 ## Disabled
 <Playground
   code={`
@@ -62,7 +96,7 @@ import { Combobox } from "kitchn"
       return (
         <Combobox 
           disabled 
-          initialValue="London" 
+          initialValue="sydney"
           options={options} 
         />
       );
@@ -71,6 +105,9 @@ import { Combobox } from "kitchn"
 />
 
 ## Search
+
+`onSearch` is called on every input change and again when the input receives focus, with the current input value.
+
 <Playground
   code={`
     () => {
@@ -106,6 +143,8 @@ import { Combobox } from "kitchn"
 
 ## Only Allow Selected
 
+With `disableFreeSolo`, typed text that differs from the last selected value (or `initialValue` before a selection) reverts on blur.
+
 <Playground
  code={`() => {
    const options = [
@@ -138,135 +177,164 @@ import { Combobox } from "kitchn"
  }`}
 />
 
-## Loading State
+## Custom option items
+
+`options` also accepts `ComboboxItem` elements when you need custom label content. The `value` prop is required and is what the input receives when the item is selected.
 
 <Playground
- code={`() => {
-   const options = [
-     { 
-       label: "London", 
-       value: "london" 
-     },
-     { 
-       label: "Sydney", 
-       value: "sydney" 
-     },
-     { 
-       label: "Shanghai", 
-       value: "shanghai" 
-     }
-   ];
-
-   const [filteredOptions, setFilteredOptions] = React.useState();
-   const [isSearching, setIsSearching] = React.useState(false);
-
-   const searchHandler = (currentValue) => {
-     if (!currentValue) return setFilteredOptions([]);
-     setIsSearching(true);
-
-     // Simulate API call
-     setTimeout(() => {
-       const relatedOptions = options.filter((item) =>
-         item.value.includes(currentValue)
-       );
-       setFilteredOptions(relatedOptions);
-       setIsSearching(false);
-     }, 1000);
-   };
-
-   return (
-     <Container gap={"small"}>
-       <Text>{"loading state"}</Text>
-       <Container gap={10}>
-         <Combobox 
-           searching={isSearching}
-           options={filteredOptions}
-           placeholder="Enter here"
-           onSearch={searchHandler}
-         />
-       </Container>
-     </Container>
-   );
- }`}
+  code={`
+() => {
+  return (
+    <Combobox
+      placeholder="Choose a city..."
+      options={[
+        <ComboboxItem key="london" value="london">
+          {"London, United Kingdom"}
+        </ComboboxItem>,
+        <ComboboxItem key="sydney" value="sydney">
+          {"Sydney, Australia"}
+        </ComboboxItem>,
+      ]}
+    />
+  );
+}
+`}
 />
 
-## Waiting in Search
+## Clearable
+
+Set `clearable` to show a clear icon while the input has a value. Clicking it clears the input and calls `onChange` and `onSearch` with an empty string. The clear icon is not rendered when `searching` is passed, even as `false`.
 
 <Playground
- code={`() => {
-   const options = [
-     { 
-       label: "London", 
-       value: "london" 
-     },
-     { 
-       label: "Sydney", 
-       value: "sydney" 
-     },
-     { 
-       label: "Shanghai", 
-       value: "shanghai" 
-     }
-   ];
+  code={`
+() => {
+  const options = [
+    { label: "London", value: "london" },
+    { label: "Sydney", value: "sydney" },
+    { label: "Shanghai", value: "shanghai" },
+  ];
 
-   const [options2, setOptions2] = React.useState();
-   const [searching1, setSearching1] = React.useState(false);
-   const timer = React.useRef();
-
-   const searchHandler2 = (currentValue) => {
-     if (!currentValue) return setOptions2([]);
-     setSearching1(true);
-
-     timer.current && clearTimeout(timer.current);
-     timer.current = setTimeout(() => {
-       const relatedOptions = options.filter((item) =>
-         item.value.includes(currentValue)
-       );
-       setOptions2(relatedOptions);
-       setSearching1(false);
-       clearTimeout(timer.current);
-     }, 1000);
-   };
-
-   return (
-     <Container gap={"small"}>
-       <Text>{"waiting in search"}</Text>
-       <Container gap={10}>
-         <Combobox
-           searching={searching1}
-           options={options2}
-           placeholder={"Enter here"}
-           onSearch={searchHandler2}
-         />
-       </Container>
-     </Container>
-   );
- }`}
+  return (
+    <Combobox
+      clearable
+      initialValue="sydney"
+      placeholder="Search a city..."
+      options={options}
+    />
+  );
+}
+`}
 />
+
+## Asynchronous search
+
+Set `searching` while results are loading to replace the options with a loading message. The default messages are `Searching...` and `No results`; pass `ComboboxSearching` or `ComboboxEmpty` children to customize them. The example clears the previous timer on each search and on unmount.
+
+<Playground
+  code={`
+() => {
+  const cities = [
+    { label: "London", value: "london" },
+    { label: "Sydney", value: "sydney" },
+    { label: "Shanghai", value: "shanghai" },
+  ];
+  const [options, setOptions] = React.useState([]);
+  const [isSearching, setIsSearching] = React.useState(false);
+  const timer = React.useRef();
+
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+
+  const searchHandler = (query) => {
+    clearTimeout(timer.current);
+    if (!query) {
+      setOptions([]);
+      setIsSearching(false);
+      return;
+    }
+    setIsSearching(true);
+    timer.current = setTimeout(() => {
+      const search = query.toLowerCase();
+      setOptions(
+        cities.filter((city) => city.label.toLowerCase().includes(search)),
+      );
+      setIsSearching(false);
+    }, 600);
+  };
+
+  return (
+    <Combobox
+      searching={isSearching}
+      options={options}
+      placeholder="Search a city..."
+      onSearch={searchHandler}
+    >
+      <ComboboxSearching>{"Searching cities..."}</ComboboxSearching>
+      <ComboboxEmpty>{"No cities found"}</ComboboxEmpty>
+    </Combobox>
+  );
+}
+`}
+/>
+
+## Accessibility and keyboard
+
+The current implementation renders a native `<input>` and clickable `<div>` elements for options. It does not add `role="combobox"`, `role="listbox"`, `role="option"`, `aria-expanded`, `aria-controls`, or `aria-activedescendant` attributes. The clear icon is a clickable `<svg>` inside a `<span>` and is not keyboard-focusable.
+
+- Typing edits the input and calls `onSearch`; Tab moves focus normally.
+- Focusing the input calls `onSearch` with the current value; the dropdown opens only when that value is non-empty. An empty input does not open the dropdown until text is entered.
+- Blur closes the dropdown. With `disableFreeSolo`, text that differs from the last selected value is reverted after a short delay.
+- ArrowDown, ArrowUp, Enter, and Escape have no built-in behavior. Options cannot be focused with the keyboard; selecting one requires a pointer click.
+- Native attributes such as `aria-label` and `id` passed to `Combobox` are forwarded to the `<input>` and can provide an accessible name.
+
+If keyboard-only selection is required, this component does not provide it in its current implementation.
+
 ## Props
+
+`ComboboxProps` extends `InputProps`, so input props such as `placeholder`, `disabled`, `size`, `prefix`, `suffix`, `error`, and `label` are supported. Native attributes such as `aria-label`, `id`, and `name` are forwarded to the underlying `<input>`. `onChange` and `value` are handled by `Combobox` itself.
 
 ### Combobox Props
 
 | Name | Type | Default | Required | Description |
 | :--- | :--- | :-----: | :------: | :---------- |
-| `options` | `Array<{ label: string; value: string }>` | `[]` | No | Array of options to display in the dropdown |
-| `placeholder` | `string` | `""` | No | Placeholder text for the input field |
-| `initialValue` | `string` | `undefined` | No | Initial value for the input field |
-| `disabled` | `boolean` | `false` | No | If `true`, the combobox becomes non-interactive |
-| `disableFreeSolo` | `boolean` | `false` | No | If `true`, only allows selection from provided options |
-| `searching` | `boolean` | `false` | No | Indicates if the component is in a loading state |
-| `clearable` | `boolean` | `false` | No | If `true`, shows a clear button when there is input |
-| `onSearch` | `(value: string) => void` | `undefined` | No | Callback function triggered on input change |
-| `onChange` | `(value: string) => void` | `undefined` | No | Callback function triggered when value changes |
+| `options` | `ComboboxOptions` | `[]` | No | Options displayed in the dropdown. Accepts `{ label, value }` objects or `ComboboxItem` elements. |
+| `children` | `React.ReactNode` | `undefined` | No | Optional `ComboboxSearching` and `ComboboxEmpty` elements used for the loading and empty states. Other children are ignored. |
+| `value` | `string` | `undefined` | No | Updates the input when it changes. Pair with `onChange`; a non-empty starting value also requires the same `initialValue` (see [Controlled value](#controlled-value)). |
+| `initialValue` | `string` | `""` | No | Initial input value. Also the value restored when `disableFreeSolo` reverts unselected text. It does not have to match an option value. |
+| `onChange` | `(value: string) => void` | `undefined` | No | Called with the current value when it changes, and once on mount. |
+| `onSelect` | `(value: string) => void` | `undefined` | No | Called with the option's `value` when an option is selected. |
+| `onSearch` | `(value: string) => void` | `undefined` | No | Called with the current input value on every change and when the input receives focus. |
+| `searching` | `boolean` | `undefined` | No | When truthy, shows the loading state instead of options. Passing it (even `false`) hides the clear icon. |
+| `clearable` | `boolean` | `false` | No | Shows a clear icon while the input has a value. Ignored when `searching` is passed. |
+| `disableFreeSolo` | `boolean` | `false` | No | If `true`, typed text that differs from the last selected value is reverted on blur. |
+| `disableMatchWidth` | `boolean` | `false` | No | If `true`, the dropdown sizes to its content instead of matching the input width, with the input width as its minimum. |
+| `containerProps` | `ContainerProps` | `undefined` | No | Props passed to the outer `Container` that wraps the input and dropdown. |
 
-### ComboboxSearching Props
+### ComboboxItem Props
+
+`ComboboxItem` extends `ContainerProps`. Use it inside `options` when you need custom label content.
 
 | Name | Type | Default | Required | Description |
 | :--- | :--- | :-----: | :------: | :---------- |
-| `children` | `React.ReactNode` | `undefined` | No | Custom content to display during loading state |
+| `value` | `string` | - | Yes | Value written to the input when the item is selected. |
+| `isLabelOnly` | `boolean` | `false` | No | Truncates the label to a single line. Object options render with this enabled. |
+| `children` | `React.ReactNode` | `undefined` | No | Label content displayed in the dropdown. |
 
 ### ComboboxEmpty Props
 
+`ComboboxEmpty` extends `ContainerProps`. It customizes the message shown when `options` is empty and the input has a value.
+
 | Name | Type | Default | Required | Description |
 | :--- | :--- | :-----: | :------: | :---------- |
-| `children` | `React.ReactNode` | `undefined` | No | Custom content to display when no options match |
+| `children` | `React.ReactNode` | `undefined` | No | Message rendered instead of the default `No results` text. |
+| `textProps` | `TextProps` | `undefined` | No | Props passed to the `Text` component that renders the message. |
+
+### ComboboxSearching Props
+
+`ComboboxSearching` extends `ContainerProps`. It customizes the message shown while `searching` is truthy.
+
+| Name | Type | Default | Required | Description |
+| :--- | :--- | :-----: | :------: | :---------- |
+| `children` | `React.ReactNode` | `undefined` | No | Message rendered instead of the default `Searching...` text. |
+| `textProps` | `TextProps` | `undefined` | No | Props passed to the `Text` component that renders the message. |
+
+`ComboboxDropdown` is also exported, but it is the internal dropdown container rendered by `Combobox` and is not intended to be used directly.
