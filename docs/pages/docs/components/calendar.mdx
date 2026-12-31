@@ -1,17 +1,17 @@
 ---
-title: "React Calendar Component"
-description: "The Calendar component is a versatile element that supports various behaviors, including date selection, different visual styles, and handling selection events."
+title: "React Calendar component"
+description: "The Calendar component lets users pick a single date, multiple dates, or a date range from a popover calendar, with optional time inputs, disabled dates, formatting, and localization."
 ---
 
+import { Callout } from "nextra-theme-docs";
 import Playground from "@/components/playground";
-import { Calendar, Container, DateRange, Text } from "kitchn";
-import { NextPage } from "next";
-import React from "react";
+import { fr } from "date-fns/locale";
 
 # Calendar
 
-The Calendar component provides an intuitive and customizable way to select dates in your application.
+The Calendar component provides an intuitive and customizable way to select dates in your application. It renders a trigger button that opens a [React DayPicker](https://react-day-picker.js.org/) calendar in a popover and supports single-date, multiple-date, and date-range selection.
 
+Selection is controlled: pass the current value through `selected` and update your state in `onSelect`.
 
 ## Usage
 
@@ -21,81 +21,249 @@ First of all, you need to import the `Calendar` component from the `kitchn` pack
 import { Calendar } from "kitchn";
 ```
 
-  ## Single date selection
+## Single date
 
 <Playground
   code={`
-  () => {
-    const [selected, setSelected] = React.useState(new Date());
-    
-    return (
-      <Container gap={"small"}>
-        <Text>{"Single Date Selection"}</Text>
-        <Calendar 
-          mode={"single"} 
-          selected={selected} 
-          onSelect={setSelected}
-        />
-      </Container>
-    );
-  }
+() => {
+  const [selected, setSelected] = React.useState(new Date());
+
+  return (
+    <Container gap={"small"}>
+      <Calendar
+        mode={"single"}
+        selected={selected}
+        onSelect={setSelected}
+      />
+      <Text size={"small"} color={"light"}>
+        {selected ? selected.toDateString() : "No date selected"}
+      </Text>
+    </Container>
+  );
+}
 `}
 />
 
-## Multiple date selection
+Clicking the selected day again clears the selection and emits `undefined` unless you pass `required`.
+
+## Multiple dates
 
 <Playground
   code={`
-  () => {
-    const [selectedDays, setSelectedDays] = React.useState([]);
-    
-    return (
-      <Container gap={"small"}>
-        <Text>{"Multiple Date Selection"}</Text>
-        <Calendar 
-          mode={"multiple"} 
-          selected={selectedDays} 
-          onSelect={setSelectedDays}
-        />
-      </Container>
-    );
-  }
+() => {
+  const [days, setDays] = React.useState([]);
+
+  return (
+    <Container gap={"small"}>
+      <Calendar
+        mode={"multiple"}
+        selected={days}
+        onSelect={setDays}
+      />
+      <Text size={"small"} color={"light"}>
+        {days && days.length > 0
+          ? days.length + " day(s) selected"
+          : "No dates selected"}
+      </Text>
+    </Container>
+  );
+}
 `}
 />
 
- ## Date Range Selection
- 
+In multiple mode, `onSelect` receives the updated array of days or `undefined`. The trigger shows the date when one day is selected, `multiplePlaceholder` when two or more are selected, and `placeholder` when none are selected.
+
+## Date range
+
 <Playground
   code={`
-  () => {
-    const [dateRange, setDateRange] = React.useState({
-      from: undefined,
-      to: undefined
-    });
-    
-    return (
-      <Container gap={"small"}>
-        <Text>{"Date Range Selection"}</Text>
-        <Calendar 
-          mode={"range"} 
-          selected={dateRange} 
-          onSelect={setDateRange}
-        />
-      </Container>
-    );
-  }
+() => {
+  const [range, setRange] = React.useState({
+    from: undefined,
+    to: undefined,
+  });
+
+  return (
+    <Container gap={"small"}>
+      <Calendar
+        mode={"range"}
+        selected={range}
+        onSelect={setRange}
+      />
+      <Text size={"small"} color={"light"}>
+        {range && range.from
+          ? range.from.toLocaleDateString() +
+            (range.to
+              ? " - " + range.to.toLocaleDateString()
+              : "")
+          : "No date selected"}
+      </Text>
+    </Container>
+  );
+}
 `}
 />
 
+A range is a `DateRange` object with `from` and `to` dates. While the range is incomplete, the trigger shows `rangePlaceholder`; if `selected` is `undefined`, it falls back to `placeholder`.
+
+## Date and time
+
+<Playground
+  code={`
+() => {
+  const [range, setRange] = React.useState();
+
+  return (
+    <Calendar
+      mode={"range"}
+      selected={range}
+      onSelect={setRange}
+      time
+      timeStartLabel={"Start time"}
+      timeEndLabel={"End time"}
+    />
+  );
+}
+`}
+/>
+
+Set `time` to render date and time inputs below the calendar. In range mode, the start and end input groups are labeled with `timeStartLabel` and `timeEndLabel`. The inputs are part of the same popover and report changes through `onSelect`.
+
+## Disabled dates
+
+<Playground
+  code={`
+() => {
+  const [selected, setSelected] = React.useState();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return (
+    <Container gap={"small"}>
+      <Calendar
+        mode={"single"}
+        selected={selected}
+        onSelect={setSelected}
+        disabled={[{ before: today }, { dayOfWeek: [0, 6] }]}
+        fromDate={today}
+      />
+      <Text size={"small"} color={"light"}>
+        {"Past dates and weekends are disabled."}
+      </Text>
+    </Container>
+  );
+}
+`}
+/>
+
+`disabled` accepts any DayPicker matcher, such as `{ before }`, `{ after }`, `{ dayOfWeek: [0, 6] }`, a `Date`, an array of matchers, or a function. It only prevents selecting matching days; use `fromDate` and `toDate` to limit month navigation.
+
+## Custom formatting
+
+<Playground
+  code={`
+() => {
+  const [selected, setSelected] = React.useState();
+
+  return (
+    <Calendar
+      mode={"single"}
+      selected={selected}
+      onSelect={setSelected}
+      placeholder={"Choose a date"}
+      format={{
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }}
+      menuButtonProps={{ "aria-label": "Choose a date" }}
+    />
+  );
+}
+`}
+/>
+
+Use `format` to choose which fields appear in the trigger label, `placeholder` to change the empty label, and `menuButtonProps` to forward props such as an accessible name to the trigger button.
+
+## Localization
+
+<Playground
+  scope={{ fr }}
+  code={`
+() => {
+  const [selected, setSelected] = React.useState();
+  const localeCode = fr.code;
+
+  return (
+    <Calendar
+      mode={"single"}
+      selected={selected}
+      onSelect={setSelected}
+      locale={fr}
+      formatters={{
+        formatWeekdayName: (date) =>
+          date
+            .toLocaleDateString(localeCode, { weekday: "short" })
+            .charAt(0),
+        formatCaption: (date) =>
+          date.toLocaleDateString(localeCode, {
+            month: "long",
+            year: "numeric",
+          }),
+      }}
+    />
+  );
+}
+`}
+/>
+
+`locale` expects a [date-fns](https://date-fns.org/) `Locale` (for example `fr` from `date-fns/locale`) and is forwarded to DayPicker for its built-in labels.
+
+<Callout type="info">
+  Kitchn's default caption and trigger label are formatted with the runtime's default locale. The example above also passes `formatters` to localize them. A custom `formatters` object replaces the one Kitchn passes to DayPicker, so include both `formatWeekdayName` and `formatCaption` when customizing both. `format` changes the fields shown in the trigger label, not its locale.
+</Callout>
+
+## Accessibility and keyboard
+
+- The trigger is a Kitchn `Button` rendered with `role="menuitem"` inside a click-triggered popover wrapper with `role="menu"`. The trigger is a native button, so Enter and Space toggle the popover. The popover closes on an outside click or a trigger click; selecting a day keeps it open.
+- The popover does not close on Escape, does not trap focus, and the trigger does not set `aria-expanded`. Give the trigger a clear accessible name with its text or `menuButtonProps`.
+- The calendar is rendered as a DayPicker `role="grid"`. Day buttons use a roving tabindex, selected days expose `aria-selected`, and month navigation buttons receive `aria-label`s.
+- With focus on a day: `ArrowLeft`/`ArrowRight` move by day (left and right are swapped in RTL), `ArrowUp`/`ArrowDown` move by week, `Home`/`End` move to the start or end of the week, `PageUp`/`PageDown` move by month, `Shift+PageUp`/`Shift+PageDown` move by year, and Enter or Space selects the focused day.
+- Days disabled through `disabled` are rendered as disabled buttons and cannot be selected.
 
 ## Props
 
-| Name | Type | Default | Required | Description | Accepted values |
-| :--- | :--- | :-----: | :------: | :---------- | :-------------- |
-| `mode` | `string` | `"single"` | ✅ | The selection mode of the calendar. | `"single"`, `"multiple"`, `"range"` |
-| `selected` | `Date \| Date[] \| DateRange \| undefined` | `undefined` | - | The currently selected date(s). Type depends on mode. | - |
-| `onSelect` | `(date: Date \| Date[] \| DateRange) => void` | `-` | ✅ | Callback function when a date is selected. | - |
+### Kitchn props
+
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| `format` | `Intl.DateTimeFormatOptions` | Derived from `mode` | Options passed to `toLocaleDateString` for the trigger label. When omitted, the fields are derived from `mode`: weekday, short month, and day for single and multiple selection; range labels also include hours and minutes when `time` is enabled and adjust fields for endpoints in the same month. |
+| `placeholder` | `string` | `"Select a date"` | Trigger label when there is no selected value to format. |
+| `multiplePlaceholder` | `string` | `"%s days selected"` | Trigger label in `multiple` mode when more than one date is selected. `%s` is replaced by the selected count. |
+| `rangePlaceholder` | `string` | `"Select an end date"` | Trigger label in `range` mode when `selected` is an incomplete range object. |
+| `time` | `boolean` | `false` | Renders date and time inputs below the calendar. |
+| `timeStartLabel` | `string` | `"Start"` | Label above the start input group in `range` mode with `time`. |
+| `timeEndLabel` | `string` | `"End"` | Label above the end input group in `range` mode with `time`. |
+| `menuContainerProps` | `MenuContainerProps & DecoratorProps` | `undefined` | Props forwarded to `Menu.Container` (the popover), such as `placement`, `visible`, or `onVisibleChange`. |
+| `menuButtonProps` | `MenuButtonProps & DecoratorProps` | `undefined` | Props forwarded to `Menu.Button` (the trigger), such as `aria-label`, `size`, or `width`. |
+
+### Selection and display props
+
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| `mode` | `"single" \| "multiple" \| "range"` | `undefined` | Selection mode forwarded to DayPicker. If omitted, DayPicker's default display-only mode is used and the trigger uses the single-date format. |
+| `selected` | `Date \| Date[] \| DateRange \| undefined` | `undefined` | Controlled selection. Its shape must match `mode`. |
+| `onSelect` | `(selection, selectedDay, activeModifiers, event) => void` | `undefined` | Called with the updated selection, the clicked day, its active modifiers, and the original event. |
+| `disabled` | `Matcher \| Matcher[]` | `undefined` | Disables days matching the given DayPicker matcher or matchers. It does not disable the trigger. |
+| `locale` | `Locale` (date-fns) | DayPicker default | Locale object forwarded to DayPicker for its built-in labels. |
+| `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | Day of the week the calendar starts on (Monday by default). |
+| `showOutsideDays` | `boolean` | `true` | Shows days from the previous and next months. |
+| `fromDate` / `toDate` | `Date` | `undefined` | Limit backward and forward month navigation. Use `disabled` to prevent selecting dates. |
+| `formatters` | `Formatters` | Kitchn weekday and caption formatters | Customizes the text rendered by DayPicker. Supplying it replaces the default formatters object. |
+
+All other React DayPicker v8 props, such as `required`, `min`, `max`, `numberOfMonths`, `month`/`initialMonth`, `onMonthChange`, `modifiers`, `labels`, `classNames`, `styles`, and `components`, are forwarded unchanged. See the [DayPicker v8 documentation](https://react-day-picker.js.org/) for their types and behavior.
 
 ## About
 
-The Calendar component is built on top of React [DayPicker](https://daypicker.dev/), providing a robust foundation for date picking functionality.
+The Calendar component is built on top of React [DayPicker](https://react-day-picker.js.org/) and uses its v8 API.
