@@ -40,7 +40,8 @@
   ],
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch"
+    "dev": "tsup --watch",
+    "test": "node --test test/radio.test.cjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.2.1",
