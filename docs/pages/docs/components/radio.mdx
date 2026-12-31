@@ -1,0 +1,56 @@
+---
+title: "React Radio component"
+description: "Allows users to select a single option from a set."
+---
+
+import Playground from "@/components/playground";
+
+# Radio
+
+Allows users to select a single option from a set. Radios sharing a `name` form a group. Wrap the group in `<fieldset>` and `<legend>` to give it an accessible name. Keyboard navigation, focus and form submission use the native radio input behavior.
+
+## Usage
+
+```js
+import { Radio } from "kitchn"
+```
+
+## Default
+
+<Playground code={`<fieldset><legend>Plan</legend><Radio name="plan" value="starter" label="Starter" defaultChecked /><Radio name="plan" value="pro" label="Pro" /></fieldset>`} />
+
+## Controlled
+
+<Playground code={`() => {
+  const [plan, setPlan] = React.useState("pro");
+  return (
+    <fieldset>
+      <legend>Plan</legend>
+      <Radio name="plan" value="starter" label="Starter" checked={plan === "starter"} onChange={() => setPlan("starter")} />
+      <Radio name="plan" value="pro" label="Pro" checked={plan === "pro"} onChange={() => setPlan("pro")} />
+    </fieldset>
+  );
+}`} />
+
+## Sizes
+
+<Playground code={`<Container row gap="medium"><Radio name="small" size="small" label="Small" defaultChecked /><Radio name="normal" label="Normal" /><Radio name="large" size="large" label="Large" /></Container>`} />
+
+## Disabled
+
+<Playground code={`<Container row gap="medium"><Radio name="disabled" label="Disabled" disabled /><Radio name="checked-disabled" label="Checked" defaultChecked disabled /></Container>`} />
+
+## Props
+
+| Name | Type | Default | Description |
+| :--- | :--- | :-----: | :---------- |
+| `label` | `React.ReactNode` | `undefined` | Option label; `children` works as an alias. |
+| `size` | `NormalSizes` | `"normal"` | `"small"`, `"normal"` or `"large"`. |
+| `checked` | `boolean` | `undefined` | Controlled checked state; pair with `onChange`. |
+| `defaultChecked` | `boolean` | `false` | Initial state when uncontrolled. |
+| `name` | `string` | `undefined` | Groups radios and names the form field. |
+| `value` | `string` | `"on"` | Value submitted when checked. |
+| `onChange` | `React.ChangeEventHandler<HTMLInputElement>` | `undefined` | Called when the selected radio changes. |
+| `disabled` | `boolean` | `false` | Prevents interaction and removes the radio from the tab order. |
+
+Other native input props (`required`, `id`, `aria-*`, `data-*`) are forwarded to the `<input type="radio">`. Pass `aria-label` when there is no visible label.

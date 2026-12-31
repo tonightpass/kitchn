@@ -38,6 +38,7 @@ export * from "./modal";
 export * from "./navigation-menu";
 export * from "./note";
 export * from "./progress";
+export * from "./radio";
 export * from "./scroller";
 export * from "./select";
 export * from "./skeleton";
