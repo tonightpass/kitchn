@@ -1,0 +1,137 @@
+---
+title: "React List components"
+description: "Display ordered, unordered, and nested lists with semantic HTML."
+---
+
+import { Callout } from "nextra-theme-docs";
+import Playground from "@/components/playground";
+
+# List
+
+Display ordered, unordered, and nested lists with semantic HTML. Kitchn provides three list components: `UnorderedList`, `OrderedList`, and `ListItem`, which render the native `<ul>`, `<ol>`, and `<li>` elements.
+
+## Usage
+
+First of all, you need to import the list components from the `kitchn` package.
+
+```js
+import { ListItem, OrderedList, UnorderedList } from "kitchn"
+```
+
+## Unordered
+
+Use `UnorderedList` with `ListItem` children to display a list with dash markers.
+
+<Playground
+  code={`
+<UnorderedList>
+  <ListItem>Static websites and static generators</ListItem>
+  <ListItem>Code that renders HTML on the server-side</ListItem>
+  <ListItem>API endpoints that query databases or web APIs</ListItem>
+</UnorderedList>
+`}
+/>
+
+## Ordered
+
+Use `OrderedList` with `ListItem` children to display a numbered list. Items use decimal markers and start at `1` by default.
+
+<Playground
+  code={`
+<OrderedList>
+  <ListItem>Push a commit to trigger the deployment.</ListItem>
+  <ListItem>Watch the deployment status on the dashboard.</ListItem>
+  <ListItem>Share the preview link with your team.</ListItem>
+</OrderedList>
+`}
+/>
+
+## Nested lists
+
+Place a list inside a `ListItem` to create a nested list.
+
+<Playground
+  code={`
+<UnorderedList>
+  <ListItem>
+    Fruits
+    <UnorderedList>
+      <ListItem>Apple</ListItem>
+      <ListItem>Banana</ListItem>
+    </UnorderedList>
+  </ListItem>
+  <ListItem>Vegetables</ListItem>
+</UnorderedList>
+`}
+/>
+
+## HTML attributes
+
+Standard HTML attributes are forwarded to the rendered element. For example, pass `start` to `OrderedList` to change the first number, or `aria-label` to describe a list.
+
+<Playground
+  code={`
+<OrderedList start={3} aria-label={"Setup steps"}>
+  <ListItem>Install the dependencies</ListItem>
+  <ListItem>Build the packages</ListItem>
+  <ListItem>Start the documentation</ListItem>
+</OrderedList>
+`}
+/>
+
+## Styling
+
+`UnorderedList` removes the native markers with `list-style-type: none` and draws a `-` before each `ListItem` through a `::before` pseudo-element. The marker uses the `text.darker` theme color. `OrderedList` keeps the native decimal markers.
+
+Both lists reset their padding to `0` and use a `15px` margin with a `25px` left margin. `ListItem` adds `10px` of top spacing to every item except the first one.
+
+The list components accept the shared styling props documented in [Advanced Styling](/docs/styling), such as `font`, `margin`, and `padding`.
+
+<Playground
+  code={`
+<OrderedList font={"small"} ml={"extraLarge"}>
+  <ListItem>Smaller text with a larger left margin</ListItem>
+  <ListItem>Second item</ListItem>
+</OrderedList>
+`}
+/>
+
+The dash marker applies to every `ListItem` inside an `UnorderedList`, so the items of an `OrderedList` nested inside an `UnorderedList` also receive the dash marker in addition to their decimal marker.
+
+## Accessibility
+
+- `UnorderedList` renders `<ul role="list">` and `OrderedList` renders `<ol role="list">`. The explicit `role` keeps list semantics when `UnorderedList` removes the native markers.
+- `ListItem` renders `<li role="listitem">`. Nested lists use the native nesting of a list inside an `<li>`.
+- The components are structural only. They do not add keyboard interaction, focus management, or selection behavior; add these through interactive elements inside the items when needed.
+- Standard HTML attributes, including `aria-*`, are forwarded to the rendered element. The default `role` can be overridden with the `role` prop.
+
+## Props
+
+None of the list components define component-specific props. They accept the props below, the native HTML attributes of the element they render, and the shared styling props from [Advanced Styling](/docs/styling).
+
+### Shared props
+
+| Name | Type | Default | Required | Description |
+| :--- | :--- | :-----: | :------: | :---------- |
+| `children` | `React.ReactNode` | `undefined` | No | The list items or content. |
+| `as` | `React.ElementType` | `undefined` | No | Renders a different root element. The internal element, its default `role`, and the component's own list styles are bypassed. |
+| `forwardedAs` | `React.ElementType` | `undefined` | No | Forwards a different element to the underlying styled component. The default `role` is not rendered. |
+
+### Exported types
+
+| Component | Props type | Rendered element | Native attributes |
+| :--- | :--- | :--- | :--- |
+| `UnorderedList` | `UnorderedListProps` | `<ul>` | `React.OlHTMLAttributes<HTMLElement>` |
+| `OrderedList` | `OrderedListProps` | `<ol>` | `React.OlHTMLAttributes<HTMLElement>` |
+| `ListItem` | `ListItemProps` | `<li>` | `React.LiHTMLAttributes<HTMLElement>` |
+
+Each props type is defined as `KitchnComponent<object, ...>` with the native attributes shown above. `KitchnComponent` adds `as`, `forwardedAs`, and `children`.
+
+Because `as` and `forwardedAs` replace the internal list elements, prefer the default elements when you rely on list semantics or the default marker styles.
+
+<Callout type="info">
+  `UnorderedList` renders a `<ul>`, but `UnorderedListProps` uses
+  `React.OlHTMLAttributes<HTMLElement>`. Ordered-list attributes such as
+  `start`, `reversed`, and `type` are accepted by the type but have no effect
+  on an unordered list.
+</Callout>
