@@ -32,9 +32,33 @@ import { Image } from "kitchn"
 `}
 />
 
+## With caption
+
+Pass an optional `caption` to display it below the image. The image and its
+caption are rendered inside a semantic `figure` and `figcaption`. `caption`
+accepts a string or any React node, and `captionSpacing` controls the gap
+between the image and the caption (numbers are treated as pixels).
+
+<Playground
+  code={`
+  <Image
+    src={"https://picsum.photos/540/300"}
+    alt={"Lorem picsum image"}
+    width={540}
+    height={"auto"}
+    htmlWidth={540}
+    htmlHeight={300}
+    caption={"Source: picsum.photos"}
+    captionSpacing={10}
+  />
+`}
+/>
+
 ## Props
 
 | Name | Type | Default | Required | Description | Accepted values |
 | :--- | :--- | :-----: | :------: | :---------- | :-------------- |
 | `src` | `string` | `undefined` | ✅ | The URL or path of the image. | - |
 | `alt` | `string` | `undefined` | ✅ | The alternative text for the image. | - |
+| `caption` | `React.ReactNode` | `undefined` | - | Content displayed below the image inside a `figcaption`. | A string, element or component |
+| `captionSpacing` | `number \| string` | `theme.gap.small` (`"10px"`) | - | Space between the image and the caption. Numbers are treated as pixels. | `20`, `"1.5rem"` |
